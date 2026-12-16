@@ -70,6 +70,7 @@ class PRHelpMessage:
         get_logger().info("Loading the S3 index...")
         sim_results = []
         try:
+            from chromadb import PersistentClient
             from langchain_chroma import Chroma
             from urllib import request
             with tempfile.TemporaryDirectory() as temp_dir:
@@ -89,9 +90,9 @@ class PRHelpMessage:
                 with zipfile.ZipFile(local_file_path, 'r') as zip_ref:
                     zip_ref.extractall(temp_dir)
 
-                vectorstore = Chroma(persist_directory=temp_dir + "/chroma_db",
-                                     embedding_function=embeddings)
-                sim_results = vectorstore.similarity_search_with_score(self.question_str, k=4)
+                with PersistentClient(path=os.path.join(temp_dir, "chroma_db")) as client:
+                    vectorstore = Chroma(client=client, embedding_function=embeddings)
+                    sim_results = vectorstore.similarity_search_with_score(self.question_str, k=4)
         except Exception as e:
             get_logger().error(f"Error while getting sim from S3: {e}",
                                artifact={"traceback": traceback.format_exc()})
@@ -101,6 +102,7 @@ class PRHelpMessage:
         get_logger().info("Loading the local index...")
         sim_results = []
         try:
+            from chromadb import PersistentClient
             from langchain_chroma import Chroma
             get_logger().info("Loading the Chroma index...")
             db_path = "./docs/chroma_db.zip"
@@ -115,11 +117,9 @@ class PRHelpMessage:
                 with zipfile.ZipFile(db_path, 'r') as zip_ref:
                     zip_ref.extractall(temp_dir)
 
-                vectorstore = Chroma(persist_directory=temp_dir + "/chroma_db",
-                                     embedding_function=embeddings)
-
-                # Do similarity search
-                sim_results = vectorstore.similarity_search_with_score(self.question_str, k=4)
+                with PersistentClient(path=os.path.join(temp_dir, "chroma_db")) as client:
+                    vectorstore = Chroma(client=client, embedding_function=embeddings)
+                    sim_results = vectorstore.similarity_search_with_score(self.question_str, k=4)
         except Exception as e:
             get_logger().error(f"Error while getting sim from local db: {e}",
                                artifact={"traceback": traceback.format_exc()})
