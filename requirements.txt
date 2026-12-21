@@ -4,10 +4,10 @@ atlassian-python-api==3.41.4
 azure-devops==7.1.0b4
 azure-identity==1.16.1
 boto3==1.43.1
-dynaconf==3.2.4
+dynaconf==3.2.13
 fastapi==0.111.0
 GitPython==3.2.1
-google-cloud-aiplatform==1.38.0
+google-cloud-aiplatform==1.133.0
 google-cloud-storage==2.10.0
 Jinja2==3.1.6
 litellm==1.100.4
